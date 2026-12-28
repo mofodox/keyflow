@@ -124,7 +124,7 @@ export function mountShell(root: HTMLElement): AppElements {
           <span><kbd class="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] text-slate-300">Esc</kbd> restart</span>
           <span><kbd class="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] text-slate-300">Backspace</kbd> correct</span>
         </div>
-        <span>Built with Vite, TypeScript &amp; Tailwind CSS</span>
+        <span>Built by <a href="https://linkedin.com/in/kaigrammer" target="_blank">mofodox</a> with ❤️</span>
       </footer>
     </div>
   `;

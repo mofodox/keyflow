@@ -1,4 +1,4 @@
-import { generateWords, isBankLoaded, loadBank } from '../data/words';
+import { generateQuoteWords, generateWords, isBankLoaded, loadBank } from '../data/words';
 import type { EngineSnapshot, TestConfig, TestStatus, WpmSample } from '../types';
 import { computeStats } from './stats';
 import { loadBestWpm, saveBestWpm } from './storage';
@@ -29,7 +29,7 @@ export class TypingEngine {
       mode: initialConfig.mode ?? 'time',
       duration: initialConfig.duration ?? 30,
       wordCount: initialConfig.wordCount ?? 25,
-      category: initialConfig.category ?? 'word',
+      quoteLength: initialConfig.quoteLength ?? 'medium',
     };
     this.reset();
   }
@@ -57,19 +57,18 @@ export class TypingEngine {
     this.isNewBest = false;
 
     const seq = ++this.loadSeq;
-    const category = this.config.category;
-    const initialCount = this.config.mode === 'words' ? this.config.wordCount : 120;
+    const { mode } = this.config;
 
-    if (!isBankLoaded(category)) {
+    if (!isBankLoaded(mode)) {
       this.isLoading = true;
       this.words = [];
       this.typedWords = [];
       this.emit();
 
-      void loadBank(category).then(() => {
+      void loadBank(mode).then(() => {
         if (seq !== this.loadSeq) return;
         this.isLoading = false;
-        this.words = generateWords(category, initialCount);
+        this.words = this.buildWordsForConfig();
         this.typedWords = this.words.map(() => '');
         this.emit();
       });
@@ -77,9 +76,17 @@ export class TypingEngine {
     }
 
     this.isLoading = false;
-    this.words = generateWords(category, initialCount);
+    this.words = this.buildWordsForConfig();
     this.typedWords = this.words.map(() => '');
     this.emit();
+  }
+
+  private buildWordsForConfig(): string[] {
+    if (this.config.mode === 'quotes') {
+      return generateQuoteWords(this.config.quoteLength);
+    }
+    const count = this.config.mode === 'words' ? this.config.wordCount : 120;
+    return generateWords(count);
   }
 
   public handleKey(key: string): void {
@@ -130,7 +137,7 @@ export class TypingEngine {
     this.typedWords[this.currentWordIndex] = currentTyped + key;
 
     if (
-      this.config.mode === 'words' &&
+      this.config.mode !== 'time' &&
       this.currentWordIndex === this.words.length - 1 &&
       this.typedWords[this.currentWordIndex] === targetWord
     ) {
@@ -160,7 +167,7 @@ export class TypingEngine {
     this.currentWordIndex += 1;
 
     if (this.config.mode === 'time' && this.words.length - this.currentWordIndex < 40) {
-      const more = generateWords(this.config.category, 60);
+      const more = generateWords(60);
       this.words.push(...more);
       this.typedWords.push(...more.map(() => ''));
     }

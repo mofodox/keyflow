@@ -1,12 +1,12 @@
-export type WordCategory = 'word' | 'code' | 'quotes';
-export type TestMode = 'time' | 'words';
+export type TestMode = 'time' | 'words' | 'quotes';
+export type QuoteLength = 'short' | 'medium' | 'long';
 export type TestStatus = 'idle' | 'running' | 'finished';
 
 export interface TestConfig {
   mode: TestMode;
   duration: number;
   wordCount: number;
-  category: WordCategory;
+  quoteLength: QuoteLength;
 }
 
 export interface WpmSample {

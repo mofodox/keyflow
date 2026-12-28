@@ -1,6 +1,5 @@
 export interface AppElements {
   bestWpm: HTMLSpanElement;
-  categoryControls: HTMLDivElement;
   modeControls: HTMLDivElement;
   valueControls: HTMLDivElement;
   typingView: HTMLDivElement;
@@ -43,8 +42,6 @@ export function mountShell(root: HTMLElement): AppElements {
       </header>
 
       <section aria-label="Test configuration" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/60 p-2 text-xs">
-        <div class="relative flex flex-wrap items-center gap-1" id="category-controls"></div>
-        <div class="hidden h-4 w-px bg-slate-800 sm:block"></div>
         <div class="relative flex flex-wrap items-center gap-1" id="mode-controls"></div>
         <div class="hidden h-4 w-px bg-slate-800 sm:block"></div>
         <div class="relative flex flex-wrap items-center gap-1" id="value-controls"></div>
@@ -131,7 +128,6 @@ export function mountShell(root: HTMLElement): AppElements {
 
   return {
     bestWpm: root.querySelector<HTMLSpanElement>('#best-wpm')!,
-    categoryControls: root.querySelector<HTMLDivElement>('#category-controls')!,
     modeControls: root.querySelector<HTMLDivElement>('#mode-controls')!,
     valueControls: root.querySelector<HTMLDivElement>('#value-controls')!,
     typingView: root.querySelector<HTMLDivElement>('#typing-view')!,

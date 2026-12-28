@@ -1,6 +1,6 @@
 import './style.css';
 import { TypingEngine } from './engine/TypingEngine';
-import type { EngineSnapshot, TestMode, WordCategory } from './types';
+import type { EngineSnapshot, QuoteLength, TestMode } from './types';
 import { launchConfetti } from './ui/confetti';
 import { renderControls } from './ui/controls';
 import { renderResults } from './ui/results';
@@ -17,7 +17,7 @@ const engine = new TypingEngine({
   mode: 'time',
   duration: 30,
   wordCount: 25,
-  category: 'word',
+  quoteLength: 'medium',
 });
 
 let isFocused = true;
@@ -63,7 +63,7 @@ function render(snapshot: EngineSnapshot): void {
     );
     els.primaryCounterLabel.textContent = 'seconds';
   } else {
-    els.primaryCounter.textContent = `${snapshot.stats.completedWords} / ${snapshot.config.wordCount}`;
+    els.primaryCounter.textContent = `${snapshot.stats.completedWords} / ${snapshot.stats.totalWords}`;
     els.primaryCounterLabel.textContent = 'words';
   }
 
@@ -83,13 +83,6 @@ function render(snapshot: EngineSnapshot): void {
   lastStatus = snapshot.status;
 }
 
-els.categoryControls.addEventListener('click', (e) => {
-  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-category]');
-  if (!btn?.dataset.category) return;
-  engine.updateConfig({ category: btn.dataset.category as WordCategory });
-  focusInput();
-});
-
 els.modeControls.addEventListener('click', (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mode]');
   if (!btn?.dataset.mode) return;
@@ -107,6 +100,12 @@ els.valueControls.addEventListener('click', (e) => {
   const wordBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-word-count]');
   if (wordBtn?.dataset.wordCount) {
     engine.updateConfig({ wordCount: Number(wordBtn.dataset.wordCount) });
+    focusInput();
+    return;
+  }
+  const quoteBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-quote-length]');
+  if (quoteBtn?.dataset.quoteLength) {
+    engine.updateConfig({ quoteLength: quoteBtn.dataset.quoteLength as QuoteLength });
     focusInput();
   }
 });

@@ -1,21 +1,21 @@
-import type { TestConfig, TestMode, WordCategory } from '../types';
+import type { QuoteLength, TestConfig, TestMode } from '../types';
 
 const TIME_OPTIONS = [15, 30, 60, 120] as const;
 const WORD_OPTIONS = [10, 25, 50, 100] as const;
 
-const CATEGORY_OPTIONS: { id: WordCategory; label: string }[] = [
-  { id: 'word', label: 'Words' },
-  { id: 'code', label: 'Code' },
-  { id: 'quotes', label: 'Quotes' },
+const QUOTE_OPTIONS: { id: QuoteLength; label: string }[] = [
+  { id: 'short', label: 'Short' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'long', label: 'Long' },
 ];
 
 const MODE_OPTIONS: { id: TestMode; label: string }[] = [
   { id: 'time', label: 'Time' },
   { id: 'words', label: 'Words' },
+  { id: 'quotes', label: 'Quotes' },
 ];
 
 export interface ControlContainers {
-  categoryControls: HTMLElement;
   modeControls: HTMLElement;
   valueControls: HTMLElement;
 }
@@ -62,23 +62,37 @@ function syncGroupState(
   indicator.style.opacity = '1';
 
   if (instant) {
-    // Force layout flush so subsequent changes animate smoothly
     void indicator.offsetWidth;
     indicator.style.transition = '';
   }
 }
 
+function buildValueButtons(mode: TestMode): string {
+  if (mode === 'time') {
+    return TIME_OPTIONS.map(
+      (sec) => `<button type="button" data-duration="${sec}">${sec}s</button>`,
+    ).join('');
+  }
+  if (mode === 'words') {
+    return WORD_OPTIONS.map(
+      (count) => `<button type="button" data-word-count="${count}">${count}</button>`,
+    ).join('');
+  }
+  return QUOTE_OPTIONS.map(
+    (opt) => `<button type="button" data-quote-length="${opt.id}">${opt.label}</button>`,
+  ).join('');
+}
+
+function getValueSelector(config: TestConfig): string {
+  if (config.mode === 'time') return `[data-duration="${config.duration}"]`;
+  if (config.mode === 'words') return `[data-word-count="${config.wordCount}"]`;
+  return `[data-quote-length="${config.quoteLength}"]`;
+}
+
 export function renderControls(containers: ControlContainers, config: TestConfig): void {
-  const isInitial = !containers.categoryControls.querySelector('[data-pill-indicator]');
+  const isInitial = !containers.modeControls.querySelector('[data-pill-indicator]');
 
   if (isInitial) {
-    buildGroup(
-      containers.categoryControls,
-      CATEGORY_OPTIONS.map(
-        (cat) => `<button type="button" data-category="${cat.id}">${cat.label}</button>`,
-      ).join(''),
-    );
-
     buildGroup(
       containers.modeControls,
       MODE_OPTIONS.map(
@@ -89,32 +103,16 @@ export function renderControls(containers: ControlContainers, config: TestConfig
 
   const modeChanged = lastRenderedMode !== config.mode;
   if (modeChanged) {
-    const valueButtons =
-      config.mode === 'time'
-        ? TIME_OPTIONS.map(
-            (sec) => `<button type="button" data-duration="${sec}">${sec}s</button>`,
-          ).join('')
-        : WORD_OPTIONS.map(
-            (count) => `<button type="button" data-word-count="${count}">${count}</button>`,
-          ).join('');
-
-    buildGroup(containers.valueControls, valueButtons);
+    buildGroup(containers.valueControls, buildValueButtons(config.mode));
     lastRenderedMode = config.mode;
   }
 
-  const valueSelector =
-    config.mode === 'time'
-      ? `[data-duration="${config.duration}"]`
-      : `[data-word-count="${config.wordCount}"]`;
-
-  syncGroupState(containers.categoryControls, `[data-category="${config.category}"]`, isInitial);
   syncGroupState(containers.modeControls, `[data-mode="${config.mode}"]`, isInitial);
-  syncGroupState(containers.valueControls, valueSelector, isInitial || modeChanged);
+  syncGroupState(containers.valueControls, getValueSelector(config), isInitial || modeChanged);
 
   if (!resizeBound) {
     resizeBound = true;
     window.addEventListener('resize', () => {
-      syncGroupState(containers.categoryControls, '[aria-pressed="true"]', true);
       syncGroupState(containers.modeControls, '[aria-pressed="true"]', true);
       syncGroupState(containers.valueControls, '[aria-pressed="true"]', true);
     });

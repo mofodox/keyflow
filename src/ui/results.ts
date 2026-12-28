@@ -7,13 +7,19 @@ export function renderResults(
   onRestart: () => void,
 ): void {
   const { stats, config } = snapshot;
+  const modeSummary =
+    config.mode === 'time'
+      ? `time &middot; ${config.duration}s`
+      : config.mode === 'words'
+        ? `words &middot; ${config.wordCount}`
+        : `quotes &middot; ${config.quoteLength}`;
 
   container.innerHTML = `
     <div class="space-y-6 rounded-2xl border border-slate-800/90 bg-slate-900/50 p-6 sm:p-8">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p class="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Test Complete &middot; ${config.category} &middot; ${config.mode === 'time' ? `${config.duration}s` : `${config.wordCount} words`}
+            Test Complete &middot; ${modeSummary}
           </p>
           <h2 class="mt-1 text-2xl font-semibold text-slate-100">Your Typing Summary</h2>
         </div>

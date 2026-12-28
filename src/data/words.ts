@@ -1,82 +1,77 @@
-import type { WordCategory } from '../types';
+import type { QuoteLength, TestMode } from '../types';
 import words from './banks/word.json';
-import codeWords from './banks/code.json';
 
-type BankStrategy = 'words' | 'quotes';
-
-interface WordBank {
-  strategy: BankStrategy;
-  items: readonly string[] | null;
+interface QuoteBuckets {
+  short: string[];
+  medium: string[];
+  long: string[];
+  all: string[];
 }
 
-const WORD_BANKS: Record<WordCategory, WordBank> = {
-  word: { strategy: 'words', items: words },
-  code: { strategy: 'words', items: codeWords },
-  quotes: { strategy: 'quotes', items: null },
-};
+let quoteBuckets: QuoteBuckets | null = null;
+let quotesLoadPromise: Promise<QuoteBuckets> | null = null;
 
-let quotesLoadPromise: Promise<readonly string[]> | null = null;
+function parseQuotesCsv(raw: string): QuoteBuckets {
+  const buckets: QuoteBuckets = { short: [], medium: [], long: [], all: [] };
+  const lines = raw.split(/\r?\n/).slice(1); // Skip CSV header ("Quote")
 
-function parseQuotesCsv(raw: string): string[] {
-  return raw
-    .split(/\r?\n/)
-    .slice(1) // Skip CSV header ("Quote")
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-}
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
 
-export function isBankLoaded(category: WordCategory): boolean {
-  return WORD_BANKS[category].items !== null;
-}
-
-export async function loadBank(category: WordCategory): Promise<void> {
-  if (WORD_BANKS[category].items !== null) return;
-
-  if (category === 'quotes') {
-    if (!quotesLoadPromise) {
-      quotesLoadPromise = import('./banks/quotes.csv?raw').then((mod) => {
-        const parsed = parseQuotesCsv(mod.default);
-        WORD_BANKS.quotes.items = parsed;
-        return parsed;
-      });
+    buckets.all.push(trimmed);
+    const wordCount = trimmed.split(/\s+/).length;
+    if (wordCount <= 20) {
+      buckets.short.push(trimmed);
+    } else if (wordCount <= 45) {
+      buckets.medium.push(trimmed);
+    } else {
+      buckets.long.push(trimmed);
     }
-    await quotesLoadPromise;
   }
+
+  return buckets;
+}
+
+export function isBankLoaded(mode: TestMode): boolean {
+  return mode !== 'quotes' || quoteBuckets !== null;
+}
+
+export async function loadBank(mode: TestMode): Promise<void> {
+  if (mode !== 'quotes' || quoteBuckets !== null) return;
+
+  if (!quotesLoadPromise) {
+    quotesLoadPromise = import('./banks/quotes.csv?raw').then((mod) => {
+      quoteBuckets = parseQuotesCsv(mod.default);
+      return quoteBuckets;
+    });
+  }
+
+  await quotesLoadPromise;
 }
 
 function randomItem<T>(list: readonly T[]): T {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-export function generateWords(category: WordCategory, count: number): string[] {
-  const { strategy, items } = WORD_BANKS[category];
-  if (!items || items.length === 0) return [];
-
-  if (strategy === 'quotes') {
-    const result: string[] = [];
-    let lastQuote = '';
-    while (result.length < count) {
-      let quote = randomItem(items);
-      if (quote === lastQuote && items.length > 1) {
-        quote = randomItem(items);
-      }
-      lastQuote = quote;
-      result.push(...quote.split(' '));
-    }
-    return result.slice(0, count);
-  }
-
+export function generateWords(count: number): string[] {
   const result: string[] = [];
   let prev = '';
 
   for (let i = 0; i < count; i++) {
-    let next = randomItem(items);
-    if (next === prev && items.length > 1) {
-      next = randomItem(items);
+    let next = randomItem(words);
+    if (next === prev && words.length > 1) {
+      next = randomItem(words);
     }
     result.push(next);
     prev = next;
   }
 
   return result;
+}
+
+export function generateQuoteWords(length: QuoteLength): string[] {
+  if (!quoteBuckets || quoteBuckets.all.length === 0) return [];
+  const pool = quoteBuckets[length].length > 0 ? quoteBuckets[length] : quoteBuckets.all;
+  return randomItem(pool).split(/\s+/);
 }

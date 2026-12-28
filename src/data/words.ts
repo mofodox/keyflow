@@ -1,4 +1,4 @@
-export type WordCategory = 'english' | 'code' | 'quotes';
+import type { WordCategory } from '../types';
 
 const ENGLISH_WORDS = [
   'the', 'be', 'to', 'of', 'and', 'a', 'in', 'that', 'have', 'it',

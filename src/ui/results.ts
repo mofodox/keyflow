@@ -5,6 +5,7 @@ export function renderResults(
   container: HTMLElement,
   snapshot: EngineSnapshot,
   onRestart: () => void,
+  onRepeat: () => void,
 ): void {
   const { stats, config } = snapshot;
   const modeSummary =
@@ -59,16 +60,26 @@ export function renderResults(
           <span>Missed: <strong class="text-slate-300">${stats.missedChars}</strong></span>
         </div>
 
-        <button
-          id="next-test-btn"
-          type="button"
-          class="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
-        >
-          Next Test
-        </button>
+        <div class="flex items-center gap-3">
+          <button
+            id="repeat-test-btn"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+          >
+            Repeat Test
+          </button>
+          <button
+            id="next-test-btn"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+          >
+            Next Test
+          </button>
+        </div>
       </div>
     </div>
   `;
 
+  container.querySelector<HTMLButtonElement>('#repeat-test-btn')?.addEventListener('click', onRepeat);
   container.querySelector<HTMLButtonElement>('#next-test-btn')?.addEventListener('click', onRestart);
 }

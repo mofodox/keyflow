@@ -81,6 +81,21 @@ export class TypingEngine {
     this.emit();
   }
 
+  public repeat(): void {
+    this.stopTimer();
+    this.status = 'idle';
+    this.isLoading = false;
+    this.typedWords = this.words.map(() => '');
+    this.currentWordIndex = 0;
+    this.startTimeMs = null;
+    this.endTimeMs = null;
+    this.totalKeystrokes = 0;
+    this.correctKeystrokes = 0;
+    this.samples = [];
+    this.isNewBest = false;
+    this.emit();
+  }
+
   private buildWordsForConfig(): string[] {
     if (this.config.mode === 'quotes') {
       return generateQuoteWords(this.config.quoteLength);

@@ -32,6 +32,11 @@ function restart(): void {
   focusInput();
 }
 
+function repeat(): void {
+  engine.repeat();
+  focusInput();
+}
+
 function setBlurOverlayVisible(visible: boolean): void {
   els.blurOverlay.classList.toggle('hidden', !visible);
   els.blurOverlay.classList.toggle('flex', visible);
@@ -45,7 +50,7 @@ function render(snapshot: EngineSnapshot): void {
     els.typingView.classList.add('hidden');
     els.resultsView.classList.remove('hidden');
     if (lastStatus !== 'finished') {
-      renderResults(els.resultsView, snapshot, restart);
+      renderResults(els.resultsView, snapshot, restart, repeat);
       if (snapshot.stats.isNewBest) {
         launchConfetti();
       }

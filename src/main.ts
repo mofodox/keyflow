@@ -1,6 +1,7 @@
 import './style.css';
 import { TypingEngine } from './engine/TypingEngine';
 import type { EngineSnapshot, TestMode, WordCategory } from './types';
+import { launchConfetti } from './ui/confetti';
 import { renderControls } from './ui/controls';
 import { renderResults } from './ui/results';
 import { mountShell } from './ui/shell';
@@ -45,6 +46,9 @@ function render(snapshot: EngineSnapshot): void {
     els.resultsView.classList.remove('hidden');
     if (lastStatus !== 'finished') {
       renderResults(els.resultsView, snapshot, restart);
+      if (snapshot.stats.isNewBest) {
+        launchConfetti();
+      }
     }
     lastStatus = snapshot.status;
     return;

@@ -43,11 +43,11 @@ export function mountShell(root: HTMLElement): AppElements {
       </header>
 
       <section aria-label="Test configuration" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/60 p-2 text-xs">
-        <div class="flex flex-wrap items-center gap-1" id="category-controls"></div>
+        <div class="relative flex flex-wrap items-center gap-1" id="category-controls"></div>
         <div class="hidden h-4 w-px bg-slate-800 sm:block"></div>
-        <div class="flex flex-wrap items-center gap-1" id="mode-controls"></div>
+        <div class="relative flex flex-wrap items-center gap-1" id="mode-controls"></div>
         <div class="hidden h-4 w-px bg-slate-800 sm:block"></div>
-        <div class="flex flex-wrap items-center gap-1" id="value-controls"></div>
+        <div class="relative flex flex-wrap items-center gap-1" id="value-controls"></div>
       </section>
 
       <main class="my-auto py-10">

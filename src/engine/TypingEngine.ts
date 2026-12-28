@@ -27,7 +27,7 @@ export class TypingEngine {
       mode: initialConfig.mode ?? 'time',
       duration: initialConfig.duration ?? 30,
       wordCount: initialConfig.wordCount ?? 25,
-      category: initialConfig.category ?? 'english',
+      category: initialConfig.category ?? 'word',
     };
     this.reset();
   }

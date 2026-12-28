@@ -5,7 +5,7 @@ const TIME_OPTIONS = [15, 30, 60, 120] as const;
 const WORD_OPTIONS = [10, 25, 50, 100] as const;
 
 const CATEGORY_OPTIONS: { id: WordCategory; label: string }[] = [
-  { id: 'english', label: 'English' },
+  { id: 'word', label: 'Words' },
   { id: 'code', label: 'Code' },
   { id: 'quotes', label: 'Quotes' },
 ];

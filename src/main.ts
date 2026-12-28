@@ -17,7 +17,7 @@ const engine = new TypingEngine({
   mode: 'time',
   duration: 30,
   wordCount: 25,
-  category: 'english',
+  category: 'word',
 });
 
 let isFocused = true;

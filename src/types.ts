@@ -1,4 +1,4 @@
-export type WordCategory = 'english' | 'code' | 'quotes';
+export type WordCategory = 'word' | 'code' | 'quotes';
 export type TestMode = 'time' | 'words';
 export type TestStatus = 'idle' | 'running' | 'finished';
 

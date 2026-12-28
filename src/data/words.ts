@@ -1,5 +1,5 @@
 import type { WordCategory } from '../types';
-import englishWords from './banks/english.json';
+import words from './banks/word.json';
 import codeWords from './banks/code.json';
 import quotes from './banks/quotes.json';
 
@@ -11,7 +11,7 @@ interface WordBank {
 }
 
 const WORD_BANKS: Record<WordCategory, WordBank> = {
-  english: { strategy: 'words', items: englishWords },
+  word: { strategy: 'words', items: words },
   code: { strategy: 'words', items: codeWords },
   quotes: { strategy: 'quotes', items: quotes },
 };

@@ -34,6 +34,7 @@ export interface TestStats {
 
 export interface EngineSnapshot {
   status: TestStatus;
+  isLoading: boolean;
   config: TestConfig;
   words: string[];
   typedWords: string[];

@@ -70,9 +70,15 @@ function render(snapshot: EngineSnapshot): void {
   els.liveWpm.textContent = String(snapshot.stats.wpm);
   els.liveAcc.textContent = `${snapshot.stats.accuracy}%`;
 
-  els.wordsContainer.innerHTML = renderWordsHtml(snapshot);
-  scrollActiveWordIntoView(els.wordsContainer, snapshot.currentWordIndex);
-  setBlurOverlayVisible(!isFocused);
+  if (snapshot.isLoading) {
+    els.wordsContainer.style.transform = 'translateY(0)';
+    els.wordsContainer.innerHTML =
+      '<div class="flex h-[8.5rem] w-full items-center justify-center text-sm text-slate-400">Loading quotes…</div>';
+  } else {
+    els.wordsContainer.innerHTML = renderWordsHtml(snapshot);
+    scrollActiveWordIntoView(els.wordsContainer, snapshot.currentWordIndex);
+  }
+  setBlurOverlayVisible(!isFocused && !snapshot.isLoading);
 
   lastStatus = snapshot.status;
 }

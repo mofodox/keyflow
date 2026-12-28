@@ -1,4 +1,4 @@
-import { generateWords } from '../data/words';
+import { generateWords, isBankLoaded, loadBank } from '../data/words';
 import type { EngineSnapshot, TestConfig, TestStatus, WpmSample } from '../types';
 import { computeStats } from './stats';
 import { loadBestWpm, saveBestWpm } from './storage';
@@ -6,6 +6,8 @@ import { loadBestWpm, saveBestWpm } from './storage';
 export class TypingEngine {
   private config: TestConfig;
   private status: TestStatus = 'idle';
+  private isLoading = false;
+  private loadSeq = 0;
   private words: string[] = [];
   private typedWords: string[] = [];
   private currentWordIndex = 0;
@@ -46,9 +48,6 @@ export class TypingEngine {
   public reset(): void {
     this.stopTimer();
     this.status = 'idle';
-    const initialCount = this.config.mode === 'words' ? this.config.wordCount : 120;
-    this.words = generateWords(this.config.category, initialCount);
-    this.typedWords = this.words.map(() => '');
     this.currentWordIndex = 0;
     this.startTimeMs = null;
     this.endTimeMs = null;
@@ -56,11 +55,35 @@ export class TypingEngine {
     this.correctKeystrokes = 0;
     this.samples = [];
     this.isNewBest = false;
+
+    const seq = ++this.loadSeq;
+    const category = this.config.category;
+    const initialCount = this.config.mode === 'words' ? this.config.wordCount : 120;
+
+    if (!isBankLoaded(category)) {
+      this.isLoading = true;
+      this.words = [];
+      this.typedWords = [];
+      this.emit();
+
+      void loadBank(category).then(() => {
+        if (seq !== this.loadSeq) return;
+        this.isLoading = false;
+        this.words = generateWords(category, initialCount);
+        this.typedWords = this.words.map(() => '');
+        this.emit();
+      });
+      return;
+    }
+
+    this.isLoading = false;
+    this.words = generateWords(category, initialCount);
+    this.typedWords = this.words.map(() => '');
     this.emit();
   }
 
   public handleKey(key: string): void {
-    if (this.status === 'finished') return;
+    if (this.status === 'finished' || this.isLoading) return;
 
     if (key === 'Backspace') {
       this.handleBackspace();
@@ -82,6 +105,7 @@ export class TypingEngine {
   public getSnapshot(): EngineSnapshot {
     return {
       status: this.status,
+      isLoading: this.isLoading,
       config: { ...this.config },
       words: this.words,
       typedWords: this.typedWords,

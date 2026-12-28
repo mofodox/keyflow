@@ -63,7 +63,7 @@ export function mountShell(root: HTMLElement): AppElements {
                 <div class="text-xs uppercase tracking-wider text-slate-500">wpm</div>
               </div>
               <div>
-                <div id="live-acc" class="font-mono text-2xl font-semibold text-slate-200">100%</div>
+                <div id="live-acc" class="font-mono text-2xl font-semibold text-slate-200">0%</div>
                 <div class="text-xs uppercase tracking-wider text-slate-500">accuracy</div>
               </div>
             </div>

@@ -61,7 +61,7 @@ export function computeStats(input: StatsInput): TestStats {
   const wpm = minutes > 0.01 ? Math.round(correctChars / 5 / minutes) : 0;
   const rawWpm = minutes > 0.01 ? Math.round(totalKeystrokes / 5 / minutes) : 0;
   const accuracy =
-    totalKeystrokes > 0 ? Math.round((correctKeystrokes / totalKeystrokes) * 100) : 100;
+    totalKeystrokes > 0 ? Math.round((correctKeystrokes / totalKeystrokes) * 100) : 0;
 
   const remainingSeconds =
     config.mode === 'time' ? Math.max(0, Math.ceil(config.duration - elapsedSeconds)) : 0;

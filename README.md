@@ -1,6 +1,12 @@
-# KeyFlow — Typing Speed Test
+<p align="center">
+  <img src="./public/keyflow-logo.png" alt="KeyFlow logo" width="88" />
+</p>
 
-A fast, keyboard-first typing speed test web application built with **Vite**, **React**, **TypeScript**, and **Tailwind CSS v4**.
+<h1 align="center">KeyFlow — Typing Speed Test</h1>
+
+<p align="center">
+  A fast, keyboard-first typing speed test web application built with <strong>Vite</strong>, <strong>React</strong>, <strong>TypeScript</strong>, and <strong>Tailwind CSS v4</strong>.
+</p>
 
 ## Features
 

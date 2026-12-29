@@ -1,19 +1,22 @@
 # KeyFlow — Typing Speed Test
 
-A fast, keyboard-first typing speed test web application built with **Vite**, **TypeScript**, and **Tailwind CSS v4**.
+A fast, keyboard-first typing speed test web application built with **Vite**, **React**, **TypeScript**, and **Tailwind CSS v4**.
 
 ## Features
 
-- **Test Modes**: Practice with timed tests (`15s`, `30s`, `60s`, `120s`) or fixed word counts (`10`, `25`, `50`, `100`).
-- **Word Banks**: Switch between **English**, **Code** (programming keywords), and **Quotes**.
-- **Real-Time Metrics**: Live Net WPM, accuracy percentage, countdown timer or word progress, and per-character error highlighting.
+- **Test Modes**:
+  - **Time**: `15s`, `30s`, `60s`, or `120s` timed tests using a curated 3,000-word bank.
+  - **Words**: Fixed `10`, `25`, `50`, or `100` word tests.
+  - **Quotes**: `Short`, `Medium`, and `Long` quote modes, lazy-loaded per length for fast initial page loads.
+- **Real-Time Metrics**: Live Net WPM, accuracy percentage, countdown timer or word progress, and per-character error highlighting with an aligned blinking caret.
 - **Backspace Correction**: Fix typos in the current word or step back into a previously mistyped word.
-- **Results & Speed Curve**: End-of-test summary with Net WPM, Raw WPM, accuracy, character breakdown (correct, incorrect, extra, missed), and an inline SVG WPM-over-time chart.
-- **Personal Best Tracking**: Automatically saves your highest WPM in `localStorage`.
+- **Results & Speed Curve**: End-of-test summary with Net WPM, Raw WPM, accuracy, character breakdown (correct, incorrect, extra, missed), an inline SVG WPM-over-time chart, and both **Repeat Test** (replay the exact same words/quote) and **Next Test** actions.
+- **Personal Best & Confetti**: Automatically saves your highest WPM in `localStorage` and celebrates new personal bests with a lightweight canvas confetti burst (respecting `prefers-reduced-motion`).
 
 ## Tech Stack
 
 - [Vite](https://vite.dev/) — Build tool and dev server
+- [React](https://react.dev/) — Component-based UI with `useSyncExternalStore`
 - [TypeScript](https://www.typescriptlang.org/) — Strict static typing
 - [Tailwind CSS v4](https://tailwindcss.com/) — Utility-first styling via `@tailwindcss/vite`
 
@@ -55,20 +58,31 @@ npm run preview
 
 ```text
 src/
-├── types.ts                 # Shared domain types
+├── types.ts                        # Shared domain types
 ├── data/
-│   └── words.ts             # Word banks & generator
+│   ├── words.ts                    # Word & lazy-loaded quote bank loader
+│   └── banks/
+│       ├── words.csv               # 3,000 common English words
+│       ├── quotes-short.json       # 500 short quotes (8–20 words)
+│       ├── quotes-medium.json      # 500 medium quotes (21–45 words)
+│       └── quotes-long.json        # 500 long quotes (46–80 words)
 ├── engine/
-│   ├── TypingEngine.ts      # State machine, input handling & timer
-│   ├── stats.ts             # WPM, accuracy & character stats calculation
-│   └── storage.ts           # Personal best persistence (localStorage)
-├── ui/
-│   ├── shell.ts             # App layout & typed DOM element references
-│   ├── controls.ts          # Mode, duration/word count & category controls
-│   ├── wordRenderer.ts      # Word/caret rendering & viewport scrolling
-│   ├── results.ts           # End-of-test summary view
-│   ├── sparkline.ts         # SVG WPM-over-time chart
-│   └── html.ts              # HTML escaping & styling helpers
-├── main.ts                  # Application entry point & event wiring
-└── style.css                # Tailwind CSS & custom animations
+│   ├── TypingEngine.ts             # Framework-agnostic state machine & timer
+│   ├── stats.ts                    # WPM, Raw WPM, accuracy & character stats
+│   └── storage.ts                  # Personal best persistence (localStorage)
+├── hooks/
+│   └── useTypingEngine.ts          # React useSyncExternalStore bridge
+├── components/
+│   ├── Header.tsx                  # Brand header & personal best badge
+│   ├── ConfigBar.tsx               # Animated sliding-pill mode & option bar
+│   ├── LiveMetrics.tsx             # Live timer/word counter, WPM & accuracy
+│   ├── TypingArea.tsx              # Auto-scrolling word viewport, caret & focus overlay
+│   ├── ResultsView.tsx             # End-of-test summary, Repeat & Next actions
+│   ├── Sparkline.tsx               # Inline SVG WPM-over-time chart
+│   └── Footer.tsx                  # Keyboard shortcut hints
+├── utils/
+│   └── confetti.ts                 # Canvas confetti burst for new personal bests
+├── App.tsx                         # Root layout & global keyboard wiring
+├── main.tsx                        # React entry point
+└── style.css                       # Tailwind CSS & custom animations
 ```

@@ -23,6 +23,7 @@ export class TypingEngine {
   private isNewBest = false;
 
   private listeners = new Set<(snapshot: EngineSnapshot) => void>();
+  private snapshot!: EngineSnapshot;
 
   constructor(initialConfig: Partial<TestConfig> = {}) {
     this.config = {
@@ -125,6 +126,10 @@ export class TypingEngine {
   }
 
   public getSnapshot(): EngineSnapshot {
+    return this.snapshot;
+  }
+
+  private createSnapshot(): EngineSnapshot {
     return {
       status: this.status,
       isLoading: this.isLoading,
@@ -287,9 +292,9 @@ export class TypingEngine {
   }
 
   private emit(): void {
-    const snapshot = this.getSnapshot();
+    this.snapshot = this.createSnapshot();
     for (const listener of this.listeners) {
-      listener(snapshot);
+      listener(this.snapshot);
     }
   }
 }

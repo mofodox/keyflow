@@ -76,9 +76,9 @@ function render(snapshot: EngineSnapshot): void {
   els.liveAcc.textContent = `${snapshot.stats.accuracy}%`;
 
   if (snapshot.isLoading) {
+    const label = snapshot.config.mode === 'quotes' ? 'Loading quotes…' : 'Loading words…';
     els.wordsContainer.style.transform = 'translateY(0)';
-    els.wordsContainer.innerHTML =
-      '<div class="flex h-[8.5rem] w-full items-center justify-center text-sm text-slate-400">Loading quotes…</div>';
+    els.wordsContainer.innerHTML = `<div class="flex h-[8.5rem] w-full items-center justify-center text-sm text-slate-400">${label}</div>`;
   } else {
     els.wordsContainer.innerHTML = renderWordsHtml(snapshot);
     scrollActiveWordIntoView(els.wordsContainer, snapshot.currentWordIndex);

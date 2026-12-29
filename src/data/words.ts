@@ -1,53 +1,35 @@
 import type { QuoteLength, TestMode } from '../types';
-import words from './banks/word.json';
+import wordsCsv from './banks/words.csv?raw';
 
-interface QuoteBuckets {
-  short: string[];
-  medium: string[];
-  long: string[];
-  all: string[];
+const words = wordsCsv
+  .split(/\r?\n/)
+  .map((line) => line.trim().replace(/^"|"$/g, ''))
+  .filter((word) => word.length > 0);
+
+const quoteCache: Partial<Record<QuoteLength, readonly string[]>> = {};
+const quoteLoaders: Partial<Record<QuoteLength, Promise<readonly string[]>>> = {};
+
+const QUOTE_IMPORTERS: Record<QuoteLength, () => Promise<{ default: string[] }>> = {
+  short: () => import('./banks/quotes-short.json'),
+  medium: () => import('./banks/quotes-medium.json'),
+  long: () => import('./banks/quotes-long.json'),
+};
+
+export function isBankLoaded(mode: TestMode, quoteLength: QuoteLength): boolean {
+  return mode !== 'quotes' || quoteCache[quoteLength] !== undefined;
 }
 
-let quoteBuckets: QuoteBuckets | null = null;
-let quotesLoadPromise: Promise<QuoteBuckets> | null = null;
+export async function loadBank(mode: TestMode, quoteLength: QuoteLength): Promise<void> {
+  if (mode !== 'quotes' || quoteCache[quoteLength] !== undefined) return;
 
-function parseQuotesCsv(raw: string): QuoteBuckets {
-  const buckets: QuoteBuckets = { short: [], medium: [], long: [], all: [] };
-  const lines = raw.split(/\r?\n/).slice(1); // Skip CSV header ("Quote")
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-
-    buckets.all.push(trimmed);
-    const wordCount = trimmed.split(/\s+/).length;
-    if (wordCount <= 20) {
-      buckets.short.push(trimmed);
-    } else if (wordCount <= 45) {
-      buckets.medium.push(trimmed);
-    } else {
-      buckets.long.push(trimmed);
-    }
-  }
-
-  return buckets;
-}
-
-export function isBankLoaded(mode: TestMode): boolean {
-  return mode !== 'quotes' || quoteBuckets !== null;
-}
-
-export async function loadBank(mode: TestMode): Promise<void> {
-  if (mode !== 'quotes' || quoteBuckets !== null) return;
-
-  if (!quotesLoadPromise) {
-    quotesLoadPromise = import('./banks/quotes.csv?raw').then((mod) => {
-      quoteBuckets = parseQuotesCsv(mod.default);
-      return quoteBuckets;
+  if (!quoteLoaders[quoteLength]) {
+    quoteLoaders[quoteLength] = QUOTE_IMPORTERS[quoteLength]().then((mod) => {
+      quoteCache[quoteLength] = mod.default;
+      return mod.default;
     });
   }
 
-  await quotesLoadPromise;
+  await quoteLoaders[quoteLength];
 }
 
 function randomItem<T>(list: readonly T[]): T {
@@ -55,6 +37,8 @@ function randomItem<T>(list: readonly T[]): T {
 }
 
 export function generateWords(count: number): string[] {
+  if (words.length === 0) return [];
+
   const result: string[] = [];
   let prev = '';
 
@@ -71,7 +55,7 @@ export function generateWords(count: number): string[] {
 }
 
 export function generateQuoteWords(length: QuoteLength): string[] {
-  if (!quoteBuckets || quoteBuckets.all.length === 0) return [];
-  const pool = quoteBuckets[length].length > 0 ? quoteBuckets[length] : quoteBuckets.all;
+  const pool = quoteCache[length];
+  if (!pool || pool.length === 0) return [];
   return randomItem(pool).split(/\s+/);
 }

@@ -57,15 +57,15 @@ export class TypingEngine {
     this.isNewBest = false;
 
     const seq = ++this.loadSeq;
-    const { mode } = this.config;
+    const { mode, quoteLength } = this.config;
 
-    if (!isBankLoaded(mode)) {
+    if (!isBankLoaded(mode, quoteLength)) {
       this.isLoading = true;
       this.words = [];
       this.typedWords = [];
       this.emit();
 
-      void loadBank(mode).then(() => {
+      void loadBank(mode, quoteLength).then(() => {
         if (seq !== this.loadSeq) return;
         this.isLoading = false;
         this.words = this.buildWordsForConfig();

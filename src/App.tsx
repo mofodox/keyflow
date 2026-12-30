@@ -85,7 +85,7 @@ export function App() {
     prevStatusRef.current = snapshot.status;
   }, [snapshot.status, snapshot.config, snapshot.stats]);
 
-  // Global keyboard handler
+  // Global keyboard shortcuts (desktop focus recovery, Esc restart, Enter next test)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -104,8 +104,11 @@ export function App() {
         return;
       }
 
+      // If the hidden input is already focused, let its own onChange / onKeyDown handle typing
+      if (document.activeElement === inputRef.current) return;
+
       if (e.key === ' ' || e.key === 'Backspace' || e.key.length === 1) {
-        if (!isFocused) focusInput();
+        focusInput();
         if (e.key === ' ') e.preventDefault();
         handleKey(e.key);
       }
@@ -113,18 +116,18 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [snapshot.status, isFocused, focusInput, handleRestart, handleKey]);
+  }, [snapshot.status, focusInput, handleRestart, handleKey]);
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-4xl flex-col px-4 py-8 sm:px-8">
+    <div className="mx-auto flex min-h-dvh max-w-4xl flex-col px-4 py-5 sm:px-8 sm:py-8">
       <Header bestWpm={snapshot.stats.bestWpm} />
       <ConfigBar config={snapshot.config} onUpdateConfig={handleUpdateConfig} />
 
-      <main className="my-auto py-10">
+      <main className="my-auto py-6 sm:py-10">
         {snapshot.status === 'finished' ? (
           <ResultsView snapshot={snapshot} onRestart={handleRestart} onRepeat={handleRepeat} />
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-5 sm:space-y-6">
             <LiveMetrics snapshot={snapshot} />
             <TypingArea
               snapshot={snapshot}
@@ -132,6 +135,7 @@ export function App() {
               inputRef={inputRef}
               onFocusChange={setIsFocused}
               onAreaClick={focusInput}
+              onKey={handleKey}
             />
             <div className="flex items-center justify-center gap-4 pt-2">
               <button

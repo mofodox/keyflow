@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type ChangeEvent, type KeyboardEvent, type RefObject } from 'react';
 import type { EngineSnapshot } from '../types';
 
 interface TypingAreaProps {
@@ -7,6 +7,7 @@ interface TypingAreaProps {
   inputRef: RefObject<HTMLInputElement | null>;
   onFocusChange: (focused: boolean) => void;
   onAreaClick: () => void;
+  onKey: (key: string) => void;
 }
 
 function Caret() {
@@ -21,6 +22,7 @@ export function TypingArea({
   inputRef,
   onFocusChange,
   onAreaClick,
+  onKey,
 }: TypingAreaProps) {
   const wordsContainerRef = useRef<HTMLDivElement>(null);
   const { words, typedWords, currentWordIndex, isLoading, config } = snapshot;
@@ -41,28 +43,53 @@ export function TypingArea({
     container.style.transform = `translateY(-${scrollY}px)`;
   }, [currentWordIndex, isLoading, words]);
 
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (!value) return;
+    for (const ch of value) {
+      onKey(ch);
+    }
+    e.target.value = '';
+  };
+
+  const handleInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      onKey('Backspace');
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      onKey(' ');
+    }
+  };
+
   return (
     <div
       onClick={onAreaClick}
-      className="relative cursor-text rounded-2xl border border-slate-800/90 bg-slate-900/40 p-6 transition focus-within:border-amber-400/40 sm:p-8"
+      className="relative cursor-text rounded-2xl border border-slate-800/90 bg-slate-900/40 p-4 transition focus-within:border-amber-400/40 sm:p-8"
     >
       <input
         ref={inputRef}
         type="text"
+        inputMode="text"
+        enterKeyHint="done"
         autoComplete="off"
-        autoCapitalize="off"
+        autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
         aria-label="Typing input"
+        onChange={handleInputChange}
+        onKeyDown={handleInputKeyDown}
         onFocus={() => onFocusChange(true)}
         onBlur={() => onFocusChange(false)}
-        className="sr-only"
+        className="absolute inset-0 h-full w-full cursor-text opacity-0"
       />
 
-      <div className="word-viewport relative h-[8.5rem] overflow-hidden">
+      <div className="word-viewport pointer-events-none relative h-[8.5rem] overflow-hidden select-none">
         <div
           ref={wordsContainerRef}
-          className="flex flex-wrap gap-x-3 gap-y-2 font-mono text-xl leading-relaxed transition-transform duration-150 sm:text-2xl"
+          className="flex flex-wrap gap-x-2.5 gap-y-2 font-mono text-lg leading-relaxed transition-transform duration-150 sm:gap-x-3 sm:text-2xl"
         >
           {isLoading ? (
             <div className="flex h-[8.5rem] w-full items-center justify-center font-sans text-sm text-slate-400">
@@ -123,8 +150,8 @@ export function TypingArea({
 
       {!isFocused && !isLoading && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-slate-950/70 backdrop-blur-xs">
-          <span className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 shadow-lg">
-            Click here or press any key to focus
+          <span className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-center text-sm font-medium text-slate-200 shadow-lg">
+            Tap or click here to start typing
           </span>
         </div>
       )}

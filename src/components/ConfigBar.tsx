@@ -135,7 +135,7 @@ export function ConfigBar({ config, onUpdateConfig }: ConfigBarProps) {
   return (
     <section
       aria-label="Test configuration"
-      className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/60 p-2 text-xs"
+      className="mt-5 flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-800/80 bg-slate-900/60 p-2 text-xs sm:mt-6 sm:justify-between sm:gap-3"
     >
       <PillGroup
         options={MODE_OPTIONS}

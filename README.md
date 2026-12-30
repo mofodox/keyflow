@@ -18,6 +18,7 @@
 - **Backspace Correction**: Fix typos in the current word or step back into a previously mistyped word.
 - **Results & Speed Curve**: End-of-test summary with Net WPM, Raw WPM, accuracy, character breakdown (correct, incorrect, extra, missed), an inline SVG WPM-over-time chart, and both **Repeat Test** (replay the exact same words/quote) and **Next Test** actions.
 - **Personal Best & Confetti**: Automatically saves your highest WPM in `localStorage` and celebrates new personal bests with a lightweight canvas confetti burst (respecting `prefers-reduced-motion`).
+- **Google Analytics 4**: Optional GA4 integration via `VITE_GA_MEASUREMENT_ID` with separate Development (`debug_mode`) and Production tracking for page views and core typing events (`test_started`, `test_completed`, `test_restarted`, `test_repeated`, `config_changed`).
 
 ## Tech Stack
 
@@ -41,6 +42,16 @@ npm install
 # Start the development server
 npm run dev
 ```
+
+### Environment Variables (Optional)
+
+Copy `.env.example` to `.env.development` (for local dev) and `.env.production` (or configure in your hosting dashboard) to enable Google Analytics 4:
+
+```env
+VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
+```
+
+If omitted, analytics is safely disabled.
 
 ### Build & Preview
 
@@ -87,8 +98,13 @@ src/
 │   ├── Sparkline.tsx               # Inline SVG WPM-over-time chart
 │   └── Footer.tsx                  # Keyboard shortcut hints
 ├── utils/
+│   ├── analytics.ts                # Dynamic GA4 loader & typed event tracking
 │   └── confetti.ts                 # Canvas confetti burst for new personal bests
 ├── App.tsx                         # Root layout & global keyboard wiring
 ├── main.tsx                        # React entry point
 └── style.css                       # Tailwind CSS & custom animations
+public/
+├── keyflow-logo.png                # Compressed brand logo
+├── favicon.ico / *.png             # Favicons & touch icons
+└── site.webmanifest                # Web app manifest
 ```

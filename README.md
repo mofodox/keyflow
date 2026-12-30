@@ -18,7 +18,8 @@
 - **Backspace Correction**: Fix typos in the current word or step back into a previously mistyped word.
 - **Results & Speed Curve**: End-of-test summary with Net WPM, Raw WPM, accuracy, character breakdown (correct, incorrect, extra, missed), an inline SVG WPM-over-time chart, and both **Repeat Test** (replay the exact same words/quote) and **Next Test** actions.
 - **Personal Best & Confetti**: Automatically saves your highest WPM in `localStorage` and celebrates new personal bests with a lightweight canvas confetti burst (respecting `prefers-reduced-motion`).
-- **Google Analytics 4**: Optional GA4 integration via `VITE_GA_MEASUREMENT_ID` with separate Development (`debug_mode`) and Production tracking for page views and core typing events (`test_started`, `test_completed`, `test_restarted`, `test_repeated`, `config_changed`).
+- **Google Analytics 4**: Optional GA4 integration via `VITE_GA_MEASUREMENT_ID` with separate Development (`debug_mode`) and Production tracking for page views and core typing events (`test_started`, `test_completed`, `test_restarted`, `test_repeated`, `config_changed`, `feedback_opened`).
+- **In-App Feedback Modal**: Optional [Tally.so](https://tally.so) centered modal popup triggered from the footer via `VITE_TALLY_FORM_ID`.
 
 ## Tech Stack
 
@@ -45,13 +46,14 @@ npm run dev
 
 ### Environment Variables (Optional)
 
-Copy `.env.example` to `.env.development` (for local dev) and `.env.production` (or configure in your hosting dashboard) to enable Google Analytics 4:
+Copy `.env.example` to `.env.development` (for local dev) and `.env.production` (or configure in your hosting dashboard) to enable Google Analytics 4 and the Tally.so feedback popup:
 
 ```env
 VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
+VITE_TALLY_FORM_ID=your_tally_form_id
 ```
 
-If omitted, analytics is safely disabled.
+Both are optional—if omitted, analytics is disabled and the feedback button is hidden.
 
 ### Build & Preview
 
@@ -96,7 +98,7 @@ src/
 │   ├── TypingArea.tsx              # Auto-scrolling word viewport, caret & focus overlay
 │   ├── ResultsView.tsx             # End-of-test summary, Repeat & Next actions
 │   ├── Sparkline.tsx               # Inline SVG WPM-over-time chart
-│   └── Footer.tsx                  # Keyboard shortcut hints
+│   └── Footer.tsx                  # Keyboard shortcuts, Tally.so feedback modal & credits
 ├── utils/
 │   ├── analytics.ts                # Dynamic GA4 loader & typed event tracking
 │   └── confetti.ts                 # Canvas confetti burst for new personal bests

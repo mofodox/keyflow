@@ -1,3 +1,7 @@
+import { trackEvent } from '../utils/analytics';
+
+const TALLY_FORM_ID = import.meta.env.VITE_TALLY_FORM_ID?.trim();
+
 export function Footer() {
   return (
     <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-4 text-xs text-slate-500">
@@ -15,7 +19,26 @@ export function Footer() {
           correct
         </span>
       </div>
-      <span>Built by <a href="https://twitter.com/mofodox">mofodox</a> with ❤️</span>
+
+      <div className="flex items-center gap-4">
+        {TALLY_FORM_ID && (
+          <button
+            type="button"
+            data-tally-open={TALLY_FORM_ID}
+            data-tally-layout="modal"
+            data-tally-overlay="1"
+            data-tally-width="640"
+            data-tally-emoji-text="👋"
+            data-tally-emoji-animation="wave"
+            data-tally-auto-close="2000"
+            onClick={() => trackEvent('feedback_opened')}
+            className="text-slate-400 transition hover:text-amber-300"
+          >
+            Feedback
+          </button>
+        )}
+        <span>Built by <a href="https://twitter.com/mofodox" className="text-slate-400 transition hover:text-amber-300" target='_blank'>mofodox</a> with ❤️</span>
+      </div>
     </footer>
   );
 }

@@ -7,6 +7,7 @@ import { ResultsView } from './components/ResultsView';
 import { TypingArea } from './components/TypingArea';
 import { useTypingEngine } from './hooks/useTypingEngine';
 import type { TestConfig, TestStatus } from './types';
+import { getConfigOption, trackEvent } from './utils/analytics';
 import { launchConfetti } from './utils/confetti';
 
 export function App() {
@@ -20,21 +21,35 @@ export function App() {
   }, []);
 
   const handleRestart = useCallback(() => {
+    trackEvent('test_restarted', {
+      mode: snapshot.config.mode,
+      option: getConfigOption(snapshot.config),
+      from_results: snapshot.status === 'finished',
+    });
     reset();
     focusInput();
-  }, [reset, focusInput]);
+  }, [snapshot.config, snapshot.status, reset, focusInput]);
 
   const handleRepeat = useCallback(() => {
+    trackEvent('test_repeated', {
+      mode: snapshot.config.mode,
+      option: getConfigOption(snapshot.config),
+    });
     repeat();
     focusInput();
-  }, [repeat, focusInput]);
+  }, [snapshot.config, repeat, focusInput]);
 
   const handleUpdateConfig = useCallback(
     (partial: Partial<TestConfig>) => {
+      const nextConfig = { ...snapshot.config, ...partial };
+      trackEvent('config_changed', {
+        mode: nextConfig.mode,
+        option: getConfigOption(nextConfig),
+      });
       updateConfig(partial);
       focusInput();
     },
-    [updateConfig, focusInput],
+    [snapshot.config, updateConfig, focusInput],
   );
 
   // Focus hidden input on initial mount
@@ -42,15 +57,33 @@ export function App() {
     focusInput();
   }, [focusInput]);
 
-  // Launch confetti when transitioning into finished with a new personal best
+  // Track test lifecycle events and launch confetti on new personal best
   useEffect(() => {
-    if (prevStatusRef.current !== 'finished' && snapshot.status === 'finished') {
+    const prev = prevStatusRef.current;
+
+    if (prev === 'idle' && snapshot.status === 'running') {
+      trackEvent('test_started', {
+        mode: snapshot.config.mode,
+        option: getConfigOption(snapshot.config),
+      });
+    }
+
+    if (prev !== 'finished' && snapshot.status === 'finished') {
+      trackEvent('test_completed', {
+        mode: snapshot.config.mode,
+        option: getConfigOption(snapshot.config),
+        wpm: snapshot.stats.wpm,
+        raw_wpm: snapshot.stats.rawWpm,
+        accuracy: snapshot.stats.accuracy,
+        is_new_best: snapshot.stats.isNewBest,
+      });
       if (snapshot.stats.isNewBest) {
         launchConfetti();
       }
     }
+
     prevStatusRef.current = snapshot.status;
-  }, [snapshot.status, snapshot.stats.isNewBest]);
+  }, [snapshot.status, snapshot.config, snapshot.stats]);
 
   // Global keyboard handler
   useEffect(() => {
